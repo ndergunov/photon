@@ -29,7 +29,7 @@ public class AddressRow {
         context.addName("default", name.get("ISO3166-2"));
 
         return new AddressRow(
-                new NameMap().setLocaleNames(name, languages),
+                NameMap.makeForPlace(name, languages),
                 context,
                 addressType);
     }
