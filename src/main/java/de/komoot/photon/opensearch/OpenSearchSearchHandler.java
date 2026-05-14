@@ -89,6 +89,7 @@ public class OpenSearchSearchHandler implements SearchHandler<SimpleSearchReques
         query.includeCategories(request.getIncludeCategories());
         query.excludeCategories(request.getExcludeCategories());
         query.addBoundingBox(request.getBbox());
+        query.addKatotthFilter(request.getScopeKatotth());
 
         return query.build();
     }

@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 public class SearchRequestFactoryBase extends RequestFactoryBase {
     protected static final Set<String> SEARCH_PARAMETERS =
             Stream.concat(BASE_PARAMETERS.stream(),
-                            Stream.of("lat", "lon", "location_bias_scale", "zoom", "bbox", "suggest_addresses"))
+                            Stream.of("lat", "lon", "location_bias_scale", "zoom", "bbox", "suggest_addresses", "scope_katotth"))
                     .collect(Collectors.toSet());
 
     protected SearchRequestFactoryBase(Set<String> supportedLanguages, String defaultLanguage, int maxResults, boolean supportGeometries) {

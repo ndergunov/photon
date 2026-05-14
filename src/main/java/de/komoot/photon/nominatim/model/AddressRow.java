@@ -14,15 +14,24 @@ public class AddressRow {
     private final NameMap name;
     private final ContextMap context;
     @Nullable private final AddressType addressType;
+    @Nullable private final String katotth;
 
-    private AddressRow(NameMap name, ContextMap context, @Nullable AddressType addressType) {
+    private AddressRow(NameMap name, ContextMap context, @Nullable AddressType addressType,
+                       @Nullable String katotth) {
         this.name = name;
         this.context = context;
         this.addressType = addressType;
+        this.katotth = katotth;
     }
 
     public static AddressRow make(Map<String, String> name, String osmKey, String osmValue,
                                   AddressType addressType, Set<String> languages) {
+        return make(name, osmKey, osmValue, addressType, languages, null);
+    }
+
+    public static AddressRow make(Map<String, String> name, String osmKey, String osmValue,
+                                  AddressType addressType, Set<String> languages,
+                                  @Nullable String katotth) {
         ContextMap context = new ContextMap();
 
         // Makes US state abbreviations searchable.
@@ -31,7 +40,8 @@ public class AddressRow {
         return new AddressRow(
                 NameMap.makeForPlace(name, languages),
                 context,
-                addressType);
+                addressType,
+                katotth);
     }
 
     @Nullable
@@ -45,5 +55,10 @@ public class AddressRow {
 
     public ContextMap getContext() {
         return context;
+    }
+
+    @Nullable
+    public String getKatotth() {
+        return katotth;
     }
 }

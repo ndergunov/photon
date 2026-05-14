@@ -24,7 +24,8 @@ public class NominatimAddressCache {
     // Can be removed in due time.
     private static final String BASE_COUNTRY_QUERY =
             """
-            SELECT place_id, name, class, type, rank_address
+            SELECT place_id, name, class, type, rank_address,
+                   extratags->'katotth' AS katotth
             FROM placex
             WHERE rank_address between 5 and 25
               AND linked_place_id is null
@@ -43,9 +44,12 @@ public class NominatimAddressCache {
                     rs.getString("class"),
                     rs.getString("type"),
                     AddressType.fromRank(rs.getInt("rank_address")),
-                    languages);
+                    languages,
+                    rs.getString("katotth"));
 
-            if (!row.getName().isEmpty()) {
+            // Keep rows with a katotth even when name is empty — we still want to
+            // surface the code in PhotonDoc. Only drop rows with neither.
+            if (!row.getName().isEmpty() || row.getKatotth() != null) {
                 addresses.put(
                         rs.getLong("place_id"), row);
             }

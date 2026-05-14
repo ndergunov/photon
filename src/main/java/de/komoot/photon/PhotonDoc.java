@@ -53,6 +53,10 @@ public class PhotonDoc {
 
     private NameMap name = new NameMap();
     @Nullable private String postcode = null;
+    @Nullable private String katotthOblast = null;
+    @Nullable private String katotthRaion = null;
+    @Nullable private String katotthHromada = null;
+    @Nullable private String katotthSettlement = null;
     private Map<String, Object> extratags = Map.of();
     private Set<String> categorySet = Set.of();
     @Nullable private Envelope bbox = null;
@@ -85,6 +89,10 @@ public class PhotonDoc {
         this.name = other.name;
         this.houseNumber = other.houseNumber;
         this.postcode = other.postcode;
+        this.katotthOblast = other.katotthOblast;
+        this.katotthRaion = other.katotthRaion;
+        this.katotthHromada = other.katotthHromada;
+        this.katotthSettlement = other.katotthSettlement;
         this.extratags = other.extratags;
         this.categorySet = other.categorySet;
         this.bbox = other.bbox;
@@ -192,6 +200,52 @@ public class PhotonDoc {
         return this;
     }
 
+    public PhotonDoc katotthOblast(@Nullable String v) {
+        this.katotthOblast = v;
+        return this;
+    }
+
+    public PhotonDoc katotthRaion(@Nullable String v) {
+        this.katotthRaion = v;
+        return this;
+    }
+
+    public PhotonDoc katotthHromada(@Nullable String v) {
+        this.katotthHromada = v;
+        return this;
+    }
+
+    public PhotonDoc katotthSettlement(@Nullable String v) {
+        this.katotthSettlement = v;
+        return this;
+    }
+
+    /**
+     * Dispatch a katotth code to the matching level field based on the code's
+     * structural prefix. KATOTTH codes are level-self-describing: positions
+     * 3..15 of "UA + 17 digits" form a 13-char structural prefix; stripping
+     * trailing zeros yields a remainder whose length determines the level
+     * (2=oblast, 4=raion, 8=hromada, 11=settlement). Anything longer is a
+     * district-in-city — we ignore it (per spec).
+     */
+    public void assignKatotth(@Nullable String code) {
+        if (code == null || code.isEmpty()) return;
+        if (!code.startsWith("UA") || code.length() != 19) return;
+        String structural = code.substring(2, 15);
+        int len = structural.length();
+        while (len > 0 && structural.charAt(len - 1) == '0') len--;
+        if (len <= 2) {
+            if (katotthOblast == null) katotthOblast = code;
+        } else if (len <= 4) {
+            if (katotthRaion == null) katotthRaion = code;
+        } else if (len <= 8) {
+            if (katotthHromada == null) katotthHromada = code;
+        } else if (len <= 11) {
+            if (katotthSettlement == null) katotthSettlement = code;
+        }
+        // > 11 chars = district-in-city, intentionally not stored.
+    }
+
     public static String makeUid(String placeId, int objectId) {
         return (objectId <= 0) ? placeId : String.format("%s.%d", placeId, objectId);
     }
@@ -230,6 +284,14 @@ public class PhotonDoc {
                     context.addAll(address.getName());
                 }
             }
+
+            // KATOTTH dispatch: each ancestor (and the place itself, when included
+            // in addresslines) may carry a katotth code in extratags. Route it to
+            // the right level field based on the code's structural prefix —
+            // intentionally NOT using rank_address because Nominatim's rank
+            // assignment for admin_level 7 (hromada) collides with admin_level 6
+            // (raion) in COUNTY (10-12). The code itself is self-describing.
+            assignKatotth(address.getKatotth());
 
             context.addAll(address.getContext());
         }
@@ -336,6 +398,26 @@ public class PhotonDoc {
     @Nullable
     public String getPostcode() {
         return this.postcode;
+    }
+
+    @Nullable
+    public String getKatotthOblast() {
+        return this.katotthOblast;
+    }
+
+    @Nullable
+    public String getKatotthRaion() {
+        return this.katotthRaion;
+    }
+
+    @Nullable
+    public String getKatotthHromada() {
+        return this.katotthHromada;
+    }
+
+    @Nullable
+    public String getKatotthSettlement() {
+        return this.katotthSettlement;
     }
 
     public Map<String, Object> getExtratags() {

@@ -1,0 +1,8 @@
+.git
+.gradle
+build
+target
+photon_data
+.idea
+website/photon/config.js
+*.iml

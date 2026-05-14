@@ -242,6 +242,37 @@ public class SearchQueryBuilder extends BaseQueryBuilder {
         }
     }
 
+    public void addKatotthFilter(@Nullable String scopeKatotth) {
+        if (scopeKatotth == null || scopeKatotth.isEmpty()) return;
+        final String field = detectKatotthLevel(scopeKatotth);
+        if (field == null) return;
+        final FieldValue fv = FieldValue.of(v -> v.stringValue(scopeKatotth));
+        outerQuery.filter(q -> q.term(t -> t.field(field).value(fv)));
+    }
+
+    /**
+     * KATOTTH codes (Ukraine) are "UA" + 17 digits. Positions 3..15 form a
+     * 13-char structural prefix; positions 16..19 are object code & checksum.
+     * Strip trailing zeros from the structural prefix — the remaining length
+     * determines the level:
+     *   <= 2  → oblast        (e.g. "63" in UA63000000000041885)
+     *   <= 4  → raion         (e.g. "6312" in UA63120000000091135)
+     *   <= 8  → hromada       (e.g. "63120270" in UA63120270000028556)
+     *   <= 11 → settlement    (e.g. "63120270010" in UA63120270010096107)
+     *   >  11 → district-in-city, falls back to settlement filter.
+     */
+    private static @Nullable String detectKatotthLevel(String code) {
+        if (!code.startsWith("UA") || code.length() != 19) return null;
+        String structural = code.substring(2, 15);
+        int len = structural.length();
+        while (len > 0 && structural.charAt(len - 1) == '0') len--;
+        if (len <= 2)  return DocFields.KATOTTH_OBLAST;
+        if (len <= 4)  return DocFields.KATOTTH_RAION;
+        if (len <= 8)  return DocFields.KATOTTH_HROMADA;
+        if (len <= 11) return DocFields.KATOTTH_SETTLEMENT;
+        return DocFields.KATOTTH_SETTLEMENT;
+    }
+
     public Query build() {
         return outerQuery
                 .must(innerQuery.build().toQuery())

@@ -60,6 +60,23 @@ public class IndexMapping {
                     .docValues(false)
             ));
 
+            mappings.properties(DocFields.KATOTTH_OBLAST, b -> b.keyword(p -> p
+                    .index(true)
+                    .docValues(false)
+            ));
+            mappings.properties(DocFields.KATOTTH_RAION, b -> b.keyword(p -> p
+                    .index(true)
+                    .docValues(false)
+            ));
+            mappings.properties(DocFields.KATOTTH_HROMADA, b -> b.keyword(p -> p
+                    .index(true)
+                    .docValues(false)
+            ));
+            mappings.properties(DocFields.KATOTTH_SETTLEMENT, b -> b.keyword(p -> p
+                    .index(true)
+                    .docValues(false)
+            ));
+
             mappings.properties(DocFields.HOUSENUMBER, b -> b.text(p -> p
                     .index(true)
                     .indexOptions(IndexOptions.Docs)

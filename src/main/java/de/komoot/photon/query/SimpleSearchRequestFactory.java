@@ -23,6 +23,7 @@ public class SimpleSearchRequestFactory extends SearchRequestFactoryBase impleme
         final var request = new SimpleSearchRequest();
         completeSearchRequest(request, context);
         request.setCountryCodes(context.queryParamsAsClass("countrycode", String.class).get());
+        request.setScopeKatotth(context.queryParamAsClass("scope_katotth", String.class).getOrNull());
 
         var query = context.queryParamAsClass("q", String.class).getOrDefault("");
         if (query.isBlank()) {

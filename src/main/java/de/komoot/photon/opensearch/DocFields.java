@@ -26,6 +26,11 @@ public class DocFields {
     public static final String POSTCODE = "postcode";
     public static final String COUNTRYCODE = "countrycode";
 
+    public static final String KATOTTH_OBLAST = "katotth_oblast";
+    public static final String KATOTTH_RAION = "katotth_raion";
+    public static final String KATOTTH_HROMADA = "katotth_hromada";
+    public static final String KATOTTH_SETTLEMENT = "katotth_settlement";
+
     public static final String COORDINATE = "coordinate";
     public static final String GEOMETRY = "geometry";
     public static final String EXTENT = "extent";

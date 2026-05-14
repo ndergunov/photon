@@ -63,6 +63,19 @@ public class PhotonDocSerializer extends StdSerializer<PhotonDoc> {
             termCollector.add(value.getPostcode(), 2);
         }
 
+        if (value.getKatotthOblast() != null) {
+            gen.writeStringField(DocFields.KATOTTH_OBLAST, value.getKatotthOblast());
+        }
+        if (value.getKatotthRaion() != null) {
+            gen.writeStringField(DocFields.KATOTTH_RAION, value.getKatotthRaion());
+        }
+        if (value.getKatotthHromada() != null) {
+            gen.writeStringField(DocFields.KATOTTH_HROMADA, value.getKatotthHromada());
+        }
+        if (value.getKatotthSettlement() != null) {
+            gen.writeStringField(DocFields.KATOTTH_SETTLEMENT, value.getKatotthSettlement());
+        }
+
         if (isNamed) {
             gen.writeObjectField(DocFields.NAME, value.getName());
 

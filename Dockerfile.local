@@ -1,0 +1,12 @@
+# Throwaway Dockerfile for building the katotth-patched photon JAR from local source.
+# Run from the repo root: docker build -f Dockerfile.local -t erp4isp/photon-patched:v1.2.0-katotth-test .
+# Mirrors infra/photon-patched/Dockerfile but skips the git clone — uses the
+# local working tree instead so we can iterate on katotth changes before pushing.
+
+FROM gradle:8.13-jdk21 AS builder
+WORKDIR /src
+COPY . /src
+RUN gradle clean shadowJar -x test --no-daemon
+
+FROM rtuszik/photon-docker:latest
+COPY --from=builder /src/target/photon-*.jar /photon/photon.jar

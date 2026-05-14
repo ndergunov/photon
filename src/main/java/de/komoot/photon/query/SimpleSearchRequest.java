@@ -12,6 +12,7 @@ import java.util.List;
 public class SimpleSearchRequest extends SearchRequestBase {
     @Nullable private String query;
     private List<String> countryCodes = List.of();
+    @Nullable private String scopeKatotth = null;
 
     @Nullable public String getQuery() {
         return query;
@@ -27,5 +28,13 @@ public class SimpleSearchRequest extends SearchRequestBase {
 
     public void setCountryCodes(List<String> countryCodes) {
         this.countryCodes = countryCodes;
+    }
+
+    @Nullable public String getScopeKatotth() {
+        return scopeKatotth;
+    }
+
+    public void setScopeKatotth(@Nullable String scopeKatotth) {
+        this.scopeKatotth = scopeKatotth;
     }
 }
