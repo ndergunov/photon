@@ -89,6 +89,11 @@ public class GeoJsonFormatter implements ResultFormatter {
                     put(gen, line.get(1), result.get(line.get(0)));
                 }
 
+                put(gen, DocFields.KATOTTH_OBLAST,     result.get(DocFields.KATOTTH_OBLAST));
+                put(gen, DocFields.KATOTTH_RAION,      result.get(DocFields.KATOTTH_RAION));
+                put(gen, DocFields.KATOTTH_HROMADA,    result.get(DocFields.KATOTTH_HROMADA));
+                put(gen, DocFields.KATOTTH_SETTLEMENT, result.get(DocFields.KATOTTH_SETTLEMENT));
+
                 put(gen, GeoJsonFields.EXTENT, result.getExtent());
 
                 gen.writeEndObject();

@@ -231,7 +231,10 @@ public class PhotonDoc {
     public void assignKatotth(@Nullable String code) {
         if (code == null || code.isEmpty()) return;
         if (!code.startsWith("UA") || code.length() != 19) return;
-        String structural = code.substring(2, 15);
+        // KATOTTH structure: UA + 12-char hierarchy prefix (positions 2..13) + 5-char checksum (positions 14..18).
+        // Hierarchy is oblast(2) + raion(2) + hromada(4) + settlement(2) + district(2) = 12 chars.
+        // Strip trailing zeros from the hierarchy prefix; remaining length determines the level.
+        String structural = code.substring(2, 14);
         int len = structural.length();
         while (len > 0 && structural.charAt(len - 1) == '0') len--;
         if (len <= 2) {
@@ -240,10 +243,10 @@ public class PhotonDoc {
             if (katotthRaion == null) katotthRaion = code;
         } else if (len <= 8) {
             if (katotthHromada == null) katotthHromada = code;
-        } else if (len <= 11) {
+        } else if (len <= 10) {
             if (katotthSettlement == null) katotthSettlement = code;
         }
-        // > 11 chars = district-in-city, intentionally not stored.
+        // len > 10: district-in-city, intentionally not stored (per spec — too rare, complicates UI).
     }
 
     public static String makeUid(String placeId, int objectId) {
