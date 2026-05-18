@@ -21,6 +21,21 @@ import java.util.Map;
 public class NominatimImporter extends NominatimConnector {
     private static final Logger LOGGER = LogManager.getLogger();
 
+    // Classes whose placex rows are dropped at import time so they never
+    // land in the Photon index. ISP-oriented downstream (erp4isp) only
+    // needs buildings, streets, and place hierarchies; POIs (banks,
+    // ATMs, toilets, shops, …) only add noise to address autocomplete.
+    //
+    // Kept (NOT in this list): building, place, highway (streets at
+    // rank<30), boundary, admin levels.
+    private static final String POI_CLASS_FILTER =
+            " AND p.class NOT IN ("
+            + "'amenity','shop','tourism','leisure','historic','office',"
+            + "'man_made','healthcare','emergency','military','sport',"
+            + "'craft','waterway','railway','aeroway','aerialway',"
+            + "'barrier','power','natural','landuse'"
+            + ")";
+
     public NominatimImporter(PostgresqlConfig config, DatabaseProperties dbProperties) {
         this(config, new PostgisDataAdapter(), dbProperties);
     }
@@ -66,6 +81,7 @@ public class NominatimImporter extends NominatimConnector {
                         " FROM placex p" +
                         " WHERE linked_place_id IS NULL AND centroid IS NOT NULL AND " + countrySQL +
                         " AND rank_search < 30" +
+                        POI_CLASS_FILTER +
                         " ORDER BY geometry_sector, parent_place_id",
                 sqlArgs, sqlArgTypes, rs -> {
                     final PhotonDoc doc = placeRowMapper.mapRow(rs, 0);
@@ -86,6 +102,7 @@ public class NominatimImporter extends NominatimConnector {
                         " FROM placex p LEFT JOIN placex parent ON p.parent_place_id = parent.place_id" +
                         " WHERE p.linked_place_id IS NULL AND p.centroid IS NOT NULL AND p." + countrySQL +
                         " AND p.rank_search = 30 " +
+                        POI_CLASS_FILTER +
                         " ORDER BY p.geometry_sector",
                 sqlArgs, sqlArgTypes, rs -> {
                     final PhotonDoc doc = placeRowMapper.mapRow(rs, 0);
